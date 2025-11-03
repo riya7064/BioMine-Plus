@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIOMINE+ Fixed</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Inter',sans-serif;background:#000;color:#fff;overflow-x:hidden}canvas{position:fixed;top:0;left:0;z-index:0}#container{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center}.page{display:none;width:100%;max-width:900px;padding:40px;text-align:center}.page.active{display:block}h1{font-family:'Syne',sans-serif;font-size:5.5rem;font-weight:900;margin-bottom:30px;letter-spacing:12px;animation:titleGlow 3s ease-in-out infinite;text-shadow:6px 6px 12px rgba(0,0,0,1);-webkit-text-stroke:3px rgba(255,255,255,0.2);transform:scaleY(1.1)}@keyframes titleGlow{0%,100%{text-shadow:0 0 40px rgba(255,255,255,0.9),6px 6px 12px rgba(0,0,0,1)}50%{text-shadow:0 0 60px rgba(255,255,255,1),6px 6px 12px rgba(0,0,0,1)}}button{background:#fff;color:#000;border:none;padding:15px 40px;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.3s;margin:10px}button:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(255,255,255,0.5)}input,select{background:#222;color:#fff;border:2px solid #444;padding:12px;font-size:1rem;margin:10px;width:calc(100% - 20px);max-width:400px}.search-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}#query{flex:1;min-width:300px;margin:0}#topK{width:150px;margin:0}.search-btn{margin:0}.results-grid{margin-top:30px}.result-card{background:rgba(255,255,255,0.05);padding:20px;margin:15px 0;border:1px solid #333;text-align:left}.result-title{font-weight:600;font-size:1.2rem;margin:10px 0}.quick-search-buttons{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:8px;margin:20px auto;padding:15px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;max-width:700px;overflow-x:auto}.quick-btn{background:#333;color:#fff;padding:6px 12px;margin:0;font-size:0.75rem;border-radius:4px;white-space:nowrap;flex-shrink:0}#searchPage,#infoPage{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(0,0,0,0.3);border-radius:10px}.back-btn{position:absolute;top:20px;left:20px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.3);padding:10px 20px;font-size:0.9rem;display:flex;align-items:center;gap:8px;transition:all 0.3s}.back-btn:hover{border-color:#fff;box-shadow:0 0 15px rgba(255,255,255,0.3)}.back-btn:before{content:'←';font-size:1.2rem}.info-section{text-align:left;margin:20px 0;padding:20px;background:rgba(255,255,255,0.05);border-left:3px solid #fff;border-radius:5px}.info-section h3{margin-bottom:10px;color:#fff;font-size:1.3rem}.info-section p{line-height:1.6;margin:10px 0;color:#ccc}.info-section ul{margin:10px 0 10px 20px;line-height:1.8;color:#ccc}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<div id="container">
+
+<div id="homePage" class="page active">
+<h1>BIOMINE+</h1>
+<p style="font-size:1.2rem;margin:20px 0">Biomedical Literature Search Engine</p>
+<button class="btn-primary" onclick="goToSearch()">EXPLORE</button>
+<button class="btn-secondary" onclick="showInfo()">INFO</button>
+</div>
+
+<div id="infoPage" class="page">
+<button class="back-btn" onclick="goHome()">BACK</button>
+<h2 style="margin-top:60px">About BioMine+</h2>
+
+<div class="info-section">
+<h3>🔬 What is BioMine+?</h3>
+<p>BioMine+ is an advanced biomedical literature search engine that retrieves real scientific articles from PubMed/PMC databases using the NCBI Entrez API. It combines cutting-edge retrieval techniques to help researchers discover relevant scientific literature quickly and efficiently.</p>
+</div>
+
+<div class="info-section">
+<h3>🎯 Key Features</h3>
+<ul>
+<li><strong>Real-time PubMed Integration:</strong> Live search across millions of biomedical research papers</li>
+<li><strong>Smart Multi-Strategy Search:</strong> Searches exact queries, individual terms, and related topics</li>
+<li><strong>Intelligent Caching:</strong> Faster subsequent searches with automatic result caching</li>
+<li><strong>Diverse Results:</strong> Combines exact matches with broader related research</li>
+<li><strong>Beautiful 3D Interface:</strong> Interactive Three.js animated background</li>
+</ul>
+</div>
+
+<div class="info-section">
+<h3>📊 Data Source</h3>
+<p><strong>PubMed/PMC Database</strong> - National Center for Biotechnology Information (NCBI)</p>
+<p>Access to over 35 million citations for biomedical literature from MEDLINE, life science journals, and online books. All results are real, peer-reviewed scientific articles.</p>
+</div>
+
+<div class="info-section">
+<h3>🧬 Search Topics</h3>
+<p>Search for any biomedical topic including:</p>
+<ul>
+<li>Genes & Genetics (BRCA1, TP53, KRAS)</li>
+<li>Diseases (Cancer, Alzheimer's, COVID-19)</li>
+<li>Therapies (Immunotherapy, CRISPR, Gene Therapy)</li>
+<li>Molecular Biology (Proteins, DNA, RNA)</li>
+<li>Clinical Research (Trials, Treatment, Diagnosis)</li>
+</ul>
+</div>
+
+<div class="info-section">
+<h3>⚡ How It Works</h3>
+<p><strong>1. Query Processing:</strong> Your search query is sent to PubMed's Entrez API<br>
+<strong>2. Multi-Strategy Search:</strong> Searches exact query + individual terms + related topics<br>
+<strong>3. Data Retrieval:</strong> Fetches PMIDs and full article metadata (title, abstract)<br>
+<strong>4. Intelligent Ranking:</strong> Scores and ranks results by relevance<br>
+<strong>5. Display:</strong> Shows top results with PMID, title, and abstract</p>
+</div>
+
+<div class="info-section">
+<h3>💡 Tips for Better Results</h3>
+<ul>
+<li>Use specific medical/scientific terms (e.g., "BRCA1 mutations" vs "cancer genes")</li>
+<li>Combine gene names with conditions (e.g., "TP53 lung cancer")</li>
+<li>Try single keywords for broader exploration (e.g., "immunotherapy")</li>
+<li>First search may take 3-5 seconds (fetching from PubMed API)</li>
+</ul>
+</div>
+
+</div>
+
+<div id="searchPage" class="page">
+<button class="back-btn" onclick="goHome()">BACK</button>
+<h2 style="margin-top:60px">Search Literature</h2>
+
+<div class="search-controls">
+<input type="text" id="query" placeholder="Enter your search query...">
+<select id="topK">
+<option value="5">5 Results</option>
+<option value="10">10 Results</option>
+<option value="15">15 Results</option>
+<option value="20">20 Results</option>
+</select>
+<button class="search-btn" onclick="performSearch()">SEARCH</button>
+</div>
+
+<div class="quick-search-buttons">
+<button class="quick-btn" onclick="quickSearch('BRCA1 mutations')">BRCA1</button>
+<button class="quick-btn" onclick="quickSearch('CRISPR')">CRISPR</button>
+<button class="quick-btn" onclick="quickSearch('TP53')">TP53</button>
+<button class="quick-btn" onclick="quickSearch('Immunotherapy')">Immunotherapy</button>
+<button class="quick-btn" onclick="quickSearch('EGFR')">EGFR</button>
+<button class="quick-btn" onclick="quickSearch('COVID-19')">COVID-19</button>
+<button class="quick-btn" onclick="quickSearch('Alzheimer')">Alzheimer</button>
+<button class="quick-btn" onclick="quickSearch('KRAS')">KRAS</button>
+</div>
+
+<div id="results" class="results-grid"></div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+console.log('Starting BioMine+ initialization...');
+
+// THREE.js Animation
+const canvas = document.querySelector('canvas');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+camera.position.set(0, 0, 50);
+
+const particleCount = 800;
+const particlesGeometry = new THREE.BufferGeometry();
+const positions = new Float32Array(particleCount * 3);
+for(let i = 0; i < particleCount * 3; i++) {
+  positions[i] = (Math.random() - 0.5) * 100;
+}
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+const particlesMaterial = new THREE.PointsMaterial({color: 0xffffff, size: 0.2, transparent: true, opacity: 1.0});
+const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particles);
+
+console.log('THREE.js scene created');
+
+function animate() {
+  requestAnimationFrame(animate);
+  particles.rotation.y += 0.0005;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Navigation Functions
+function goToSearch() {
+  console.log('goToSearch called');
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('searchPage').classList.add('active');
+}
+
+function goHome() {
+  console.log('goHome called');
+  document.getElementById('searchPage').classList.remove('active');
+  document.getElementById('infoPage').classList.remove('active');
+  document.getElementById('homePage').classList.add('active');
+  document.getElementById('results').innerHTML = '';
+}
+
+function showInfo() {
+  console.log('showInfo called');
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('infoPage').classList.add('active');
+}
+
+function quickSearch(query) {
+  console.log('quickSearch called with:', query);
+  document.getElementById('query').value = query;
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('infoPage').classList.remove('active');
+  document.getElementById('searchPage').classList.add('active');
+  setTimeout(() => performSearch(), 100);
+}
+
+async function performSearch() {
+  console.log('performSearch called');
+  const query = document.getElementById('query').value.trim();
+  const topK = parseInt(document.getElementById('topK').value);
+  if(!query) {
+    alert('Enter a query');
+    return;
+  }
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.innerHTML = '<div class="loading">SEARCHING...</div>';
+  
+  try {
+    const response = await fetch('http://localhost:8000/search', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: query, k: topK})
+    });
+    const data = await response.json();
+    
+    if(!data.results || data.results.length === 0) {
+      resultsDiv.innerHTML = '<div class="no-results">NO RESULTS</div>';
+      return;
+    }
+    
+    resultsDiv.innerHTML = data.results.map((r, i) => 
+      '<div class="result-card">' +
+      '<div><strong>RESULT #' + (i + 1) + '</strong> - Score: ' + (r.score * 100).toFixed(1) + '%</div>' +
+      '<div>ID: ' + (r.pmid || 'N/A') + '</div>' +
+      '<div class="result-title">' + (r.title || 'No title') + '</div>' +
+      '<div>' + (r.text || 'No text') + '</div>' +
+      '</div>'
+    ).join('');
+  } catch(e) {
+    console.error('Search error:', e);
+    resultsDiv.innerHTML = '<div class="no-results">ERROR: ' + e.message + '</div>';
+  }
+}
+
+document.addEventListener('keypress', (e) => {
+  if(e.key === 'Enter' && document.getElementById('searchPage').classList.contains('active')) {
+    performSearch();
+  }
+});
+
+console.log('All functions defined - BioMine+ ready!');
+</script>
+</body>
+</html>

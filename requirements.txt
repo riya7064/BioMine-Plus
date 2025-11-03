@@ -1,0 +1,27 @@
+# Core dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+requests==2.31.0
+
+# Search and retrieval
+elasticsearch==8.11.0
+faiss-cpu==1.7.4
+sentence-transformers==2.2.2
+transformers==4.35.2
+
+# NLP and NER
+spacy==3.7.2
+scispacy==0.5.4
+
+# Scientific models - install separately with:
+# pip install https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_ner_bionlp13cg_md-0.5.4.tar.gz
+# pip install https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_ner_bc5cdr_md-0.5.4.tar.gz
+
+# ML and data processing
+numpy==1.24.3
+scikit-learn==1.3.2
+torch==2.1.1
+
+# Utilities
+python-dotenv==1.0.0

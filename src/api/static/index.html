@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMine+ - Biomedical Literature Retriever</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .header .subtitle {
+            font-size: 0.95em;
+            opacity: 0.85;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .search-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .search-group input,
+        .search-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .search-group input:focus,
+        .search-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .search-button:active {
+            transform: translateY(0);
+        }
+
+        .search-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-count {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .result-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateX(4px);
+        }
+
+        .result-id {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .result-score {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .result-text {
+            color: #333;
+            line-height: 1.6;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+
+        .result-text em {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-style: normal;
+        }
+
+        .entities {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .entities-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .entity-tag {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1967d2;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 6px;
+            border: 1px solid #cce0fc;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .success-message {
+            background: #e6f7e6;
+            color: #2d5f2d;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .quick-search {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quick-btn {
+            padding: 10px 15px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .search-group {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 BioMine+</h1>
+            <p>Biomedical Literature Retriever</p>
+            <p class="subtitle">Search PubMed abstracts on Alzheimer's Disease using hybrid retrieval (TF-IDF + FAISS)</p>
+        </div>
+
+        <div class="content">
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="search-section">
+                <div class="search-group" style="flex: 1; min-width: 300px;">
+                    <label for="query">Search Query</label>
+                    <input 
+                        type="text" 
+                        id="query" 
+                        placeholder="e.g., BRCA1, amyloid beta, tau protein..."
+                        autocomplete="off"
+                    />
+                </div>
+                <div class="search-group">
+                    <label for="topk">Number of Results</label>
+                    <select id="topk">
+                        <option value="5">5 Results</option>
+                        <option value="10" selected>10 Results</option>
+                        <option value="20">20 Results</option>
+                        <option value="50">50 Results</option>
+                    </select>
+                </div>
+                <button class="search-button" onclick="performSearch()">Search</button>
+            </div>
+
+            <div class="quick-search">
+                <div style="grid-column: 1/-1; font-weight: 600; color: #666; margin-bottom: -5px;">Quick searches:</div>
+                <button class="quick-btn" onclick="quickSearch('BRCA1')">BRCA1</button>
+                <button class="quick-btn" onclick="quickSearch('tau protein')">Tau Protein</button>
+                <button class="quick-btn" onclick="quickSearch('amyloid beta')">Amyloid Beta</button>
+                <button class="quick-btn" onclick="quickSearch('neuroinflammation')">Neuroinflammation</button>
+                <button class="quick-btn" onclick="quickSearch('cognitive decline')">Cognitive Decline</button>
+                <button class="quick-btn" onclick="quickSearch('neuropathology')">Neuropathology</button>
+            </div>
+
+            <div id="resultsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const queryInput = document.getElementById('query');
+        const topkSelect = document.getElementById('topk');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const successMessage = document.getElementById('successMessage');
+
+        // Allow Enter key to trigger search
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        function quickSearch(term) {
+            queryInput.value = term;
+            performSearch();
+        }
+
+        async function performSearch() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showError('Please enter a search query');
+                return;
+            }
+
+            const k = parseInt(topkSelect.value);
+            
+            resultsContainer.innerHTML = '<div class="loading">Searching literature database...</div>';
+            
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query, k })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.note) {
+                    showError(data.note);
+                    return;
+                }
+
+                displayResults(data);
+                showSuccess(`Found ${data.results.length} relevant papers`);
+            } catch (error) {
+                showError(`Search failed: ${error.message}`);
+            }
+        }
+
+        function displayResults(data) {
+            if (!data.results || data.results.length === 0) {
+                resultsContainer.innerHTML = '<div class="no-results">No results found. Try a different search term.</div>';
+                return;
+            }
+
+            let html = `<div class="results">
+                <div class="results-header">
+                    Search Results for "<strong>${escapeHtml(data.query)}</strong>"
+                    <span class="result-count">${data.results.length} result${data.results.length !== 1 ? 's' : ''}</span>
+                </div>`;
+
+            data.results.forEach((result, index) => {
+                const scorePercent = Math.round(result.score * 100);
+                const truncatedText = result.text ? result.text.substring(0, 300) : 'No text available';
+                
+                html += `<div class="result-item">
+                    <div class="result-id">
+                        PMID: ${escapeHtml(result.id)}
+                        <span class="result-score">Score: ${scorePercent}%</span>
+                    </div>
+                    <div class="result-text">
+                        ${escapeHtml(truncatedText)}${result.text && result.text.length > 300 ? '...' : ''}
+                    </div>`;
+
+                if (result.entities && result.entities.length > 0) {
+                    html += `<div class="entities">
+                        <div class="entities-label">🔬 Identified Entities:</div>`;
+                    result.entities.slice(0, 10).forEach(entity => {
+                        html += `<span class="entity-tag">${escapeHtml(entity.text)} (${escapeHtml(entity.label)})</span>`;
+                    });
+                    if (result.entities.length > 10) {
+                        html += `<span class="entity-tag">+${result.entities.length - 10} more</span>`;
+                    }
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+            });
+
+            html += `</div>`;
+            resultsContainer.innerHTML = html;
+        }
+
+        function showError(message) {
+            resultsContainer.innerHTML = `<div class="error">❌ ${escapeHtml(message)}</div>`;
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = `✅ ${message}`;
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Load initial message
+        resultsContainer.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">Enter a search query to find relevant biomedical literature on Alzheimer\'s Disease</div>';
+    </script>
+</body>
+</html>
